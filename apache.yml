@@ -1,5 +1,6 @@
 ---
 - name: apache
   hosts: webservers
+  become: true
   roles:
     - sample-apache

@@ -1,0 +1,16 @@
+---
+- name: configure machines
+  hosts: all 
+  become: true
+  tasks:
+    - name: add automation user
+      user:
+        name: automation
+        password: $6$7rGHDbkidP6GYIa0$mkd.x6UAW9KvSbw0kXV6L3UTuDZomCVRcbO8Gqa7ZkxAPZGz7BjRnKstLFy73aIseXY5gyd4QJW.ittVdk/es0
+    - name:
+      community.general.sudoers:
+        name: allow-ansible
+        user: automation
+        commands: ALL
+        state: present
+

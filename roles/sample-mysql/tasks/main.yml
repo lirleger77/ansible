@@ -1,0 +1,60 @@
+---
+- name: Create num 1 partition size 800 mb
+  parted:
+    device: /dev/vdb
+    number: 1
+    state: present
+    part_end: 800MB
+- name: install lvm
+  yum:
+    name: lvm2
+    state: present
+- name: vgcreate
+  lvg:
+    vg: vg_database
+    pvs: /dev/vdb1
+- name: lvcreate
+  lvol:
+    vg: vg_database
+    lv: lv_mysql
+    size: 512
+- name: format the xfs filesystem
+  filesystem:
+    fstype: xfs
+    dev: /dev/vg_database/lv_mysql
+- name: mountpoint
+  file:
+    path: /mnt/mysql_backups
+    state: directory
+- name: mount
+  mount: 
+    path: /mnt/mysql_backups
+    src: /dev/vg_database/lv_mysql
+    fstype: xfs
+    state: mounted
+- name: mysql install
+  dnf:
+    name: 
+      - dnf-plugins-core
+      - python3-PyMySQL      
+      - mysql-community-server
+    state: present
+- name: firewall rule
+  firewalld:
+    port: 3306/tcp
+    permanent: true
+    state: enabled
+- name: mysql root password
+  mysql_user: 
+    name: root
+    password: devops
+    state: present
+- name: start and enable mysql
+  service:
+    name: mysql
+    enabled: yes
+    state: started
+- name: Copy index
+  template:
+    src: my.cnf.j2
+    dest: /etc/my.cnf

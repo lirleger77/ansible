@@ -1,0 +1,6 @@
+---
+- name: mysql server
+  hosts: database
+  become: true
+  roles: 
+   - sample-mysql

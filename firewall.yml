@@ -1,0 +1,14 @@
+---
+- name: install enable start firewall
+  hosts: all
+  become: true
+  tasks:
+    - name: install
+      yum:
+        name: firewalld
+        state: present
+    - name: service    
+      service:
+        name: firewalld
+        state: started
+        enabled: yes

@@ -1,6 +1,5 @@
 ---
 - name: Install http
-  become: true
   yum:
     name: "{{ item }}"
     state: present
@@ -8,11 +7,15 @@
    - httpd
    - mod_ssl
    - php
+   - firewalld
 - name: Start HTTPD service
-  become: yes
   systemd:
-    name: httpd 
+    name: "{{ item }}"
+    enabled: yes
     state: started
+  loop:
+    - httpd
+    - firewalld
 - name: Allow firewall
   become: true
   firewalld:
@@ -30,5 +33,4 @@
   template: 
     src: index.html.j2
     dest: /var/www/html/index.html
-  become: true
   notify: Apache restart
